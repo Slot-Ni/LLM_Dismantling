@@ -1,0 +1,67 @@
+// MIND Method Flowchart
+digraph {
+	subgraph cluster_prepare {
+		color=lightgrey label="1. 准备多样化训练网络" style=filled
+		n1 [label="生成基础随机网络
+（LPA、Copying Model、ER等）"]
+		n2 [label="增加网络结构多样性
+（保度边重连，引入模块化和度相关性）"]
+		n1 -> n2
+	}
+	subgraph cluster_build {
+		color=lightblue label="2. 构建MIND模型组件" style=filled
+		n3 [label="GNN编码器
+（含Omni-node，生成全局与局部嵌入）"]
+		n4 [label="NN解码器
+（Policy Decoder + Q-Value Decoder）"]
+		n3 -> n4
+	}
+	subgraph cluster_interact {
+		color=lightgreen label="3. 环境交互与经验收集" style=filled
+		n5 [label="随机选取初始网络G₀"]
+		n6 [label="策略选择
+（采样拆除节点vₜ）"]
+		n7 [label="网络更新
+（得到Gₜ₊₁）"]
+		n8 [label="奖励计算
+（rₜ = -LCC(Gₜ₊₁)/|V₀|）"]
+		n9 [label="经验存储
+（存入Replay Buffer）"]
+		n10 [label="判断LCC < 10%初始节点数？"]
+		n5 -> n6
+		n6 -> n7
+		n7 -> n8
+		n8 -> n9
+		n9 -> n10
+		n10 -> n6 [label="否"]
+	}
+	subgraph cluster_update {
+		color=lightpink label="4. 模型参数更新" style=filled
+		n11 [label="经验回放
+（从Buffer采样经验）"]
+		n12 [label="价值网络更新
+（最小化MSE）"]
+		n13 [label="策略网络更新
+（最大化目标函数）"]
+		n14 [label="目标网络同步
+（复制主网络参数）"]
+		n11 -> n12
+		n11 -> n13
+		n12 -> n14
+		n13 -> n14
+	}
+	subgraph cluster_eval {
+		color=lightsalmon label="5. 评估与应用" style=filled
+		n15 [label="训练终止判断"]
+		n16 [label="性能评估
+（与基线方法对比）"]
+		n17 [label="实际应用
+（各类网络拆除场景）"]
+		n15 -> n16
+		n16 -> n17
+	}
+	n2 -> n3
+	n10 -> n11 [label="是"]
+	n14 -> n15
+	n15 -> n5 [label="继续训练" style=dashed]
+}
